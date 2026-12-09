@@ -1,0 +1,26 @@
+Things that we want to add:
+
+1. Receipt log (Uses Binary Search Tree)
+- Each time you checkout, the receipt is inserted into the tree by number. Smaller ones go left and bigger ones go right (just like a binary search tree). Searching for receipts becomes incredibly easy. You can list them out in order.
+- Get receipts in price range
+- Refund a receipt with BST deletion
+- Average check and total revenue
+2. Sales tally (uses a hash table with chaining)
+- A hash function will turn a dish name into an array index. The count for the dish is stored in that bucket and if two names land in the same bucket, they're kept in a LinkedDeque. Checkout adds the quantities sold
+- Table usage
+- Regular customers?? Record their name after a cisit and record the number of times that they've been.
+3. Best Sellers (uses heap)
+- The counts from the sales tally are added to the heap, which always keeps the biggest at the top. You can easily find the top three best sellers by removing the top 3.
+- Also find worst sellers
+- Busiest tables? Reuse the heap on the table usage map?
+4. Waiting list (LinkedDeque)
+- If the party can't find a table, the party will join the back of the line on the waiting list. When a table is cleaned, the list will be seated from the front.
+- Possible VIP tag??
+- Estimated wait?? 
+- Allow opportunity to leave the line
+5. Other additions
+- Daily summary
+- Special requests
+- Ingredients
+- Tip and tax added
+6. Revamped UI that looks nicer and functions better
