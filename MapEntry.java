@@ -1,4 +1,4 @@
-package Restaurant;
+package Restaurant_Manager;
 
 // One key-value pair, as shown in the CIS-221 Hash Map slides.
 public class MapEntry<K, V> {
