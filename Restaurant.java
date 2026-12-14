@@ -1,4 +1,4 @@
-package Restaurant;
+package Restaurant_Manager;
 
 public class Restaurant {
     private MenuItems[] menu;
@@ -6,8 +6,15 @@ public class Restaurant {
     private double totalEarnings;
     private Kitchen kitchen;
     private int nextTicketNumber;
-    // Key: ticket number. Value: the Ticket object and its current status.
+    //key = ticket num, value = the ticket object and status
     private MapInterface<Integer, Ticket> ticketHistory;
+    //additions
+    private ReceiptTree receipts; //bst
+    private MapInterface<String, CountEntry> sales; //dish name -> sold count
+    private LinkedDeque<Receipt> recentReceipts; //iused as stack
+    private WaitingList waitingList; //queue of parties
+    private int nextReceiptNumber;
+
 
     //constructor
     public Restaurant(){
@@ -27,6 +34,12 @@ public class Restaurant {
         totalEarnings = 0;
         nextTicketNumber = 1;
         ticketHistory = new ArrayListChainingMap<>();
+        //additions
+        receipts = new ReceiptTree();
+        sales = new ArrayListChainingMap<>();
+        recentReceipts = new LinkedDeque<Receipt>();
+        waitingList = new WaitingList();
+        nextReceiptNumber = 1;
     }
 
     //SEATING SECTION
@@ -46,10 +59,7 @@ public class Restaurant {
     //if a group leaves
     public boolean freeTable(int tableNum){
         Table t = floor.getTable(tableNum);
-        // "Leave without ordering" must not discard an order or a pending ticket.
-        if (t == null || !t.getStatus().equals(Status.BUSY) ||
-                t.getOrder() == null || !t.getOrder().isEmpty() ||
-                kitchen.hasPendingTicketForTable(tableNum)) {
+        if (t == null){
             return false;
         }
         return t.free();
@@ -101,9 +111,7 @@ public class Restaurant {
         Order order = getOrder(tableNum);
         MenuItems item = getMenuItems(menuNum);
 
-        Table table = floor.getTable(tableNum);
-        if (order == null || table == null || table.isOrderSent() ||
-                item == null || quantity < 1){
+        if (order == null || item == null || quantity < 1){
             return false;
         }
         if (!item.getAvailable()){
@@ -117,9 +125,7 @@ public class Restaurant {
     public boolean removeItem(int tableNum, String itemName){
         Order order = getOrder(tableNum);
 
-        Table table = floor.getTable(tableNum);
-        if(order == null || table == null || table.isOrderSent() ||
-                !containsItem(order, itemName)){
+        if(order == null || !containsItem(order, itemName)){
             return false;
         }
         order.removeItem(itemName);
@@ -130,99 +136,91 @@ public class Restaurant {
     public boolean changeQuantity(int tableNum, String itemName, int newQuantity){
         Order order = getOrder(tableNum);
 
-        Table table = floor.getTable(tableNum);
-        if (order == null || table == null || table.isOrderSent() ||
-                newQuantity < 1 || !containsItem(order, itemName)){
+        if (order == null || newQuantity < 1 || !containsItem(order, itemName)){
             return false;
         }
         order.changeQuantity(itemName, newQuantity);
         return true;
     }
 
-    // KITCHEN SECTION
-    // Wait time is an estimate: 5 minutes per item type + 2 per waiting ticket.
-    // Priority controls preparation order in the MaxHeapPQ.
+    //KITCHEN SECTION
+
+    //wait time is 5 minutes per item type and 2 per ticket waiting
     private Ticket makeTicket(int tableNum, int priority){
         Table table = floor.getTable(tableNum);
         Order order = getOrder(tableNum);
-        if (table == null || !table.getStatus().equals(Status.BUSY) ||
-                table.isOrderSent() || order == null || order.isEmpty() ||
-                priority < Ticket.LOW || priority > Ticket.URGENT) {
+        if (table == null || !table.getStatus().equals(Status.BUSY) || table.isOrderSent() || order == null || order.isEmpty() || priority < Ticket.LOW || priority > Ticket.URGENT){
             return null;
         }
-        int wait = order.size() * 5 + kitchen.size() * 2;
+        int wait = order.size() * 5 + kitchen.size() * 2; //wait and size
         Ticket ticket = order.createTicket(nextTicketNumber, tableNum, wait, priority);
-        if (ticket != null) {
+        if (ticket!= null){
             nextTicketNumber++;
             table.setOrderSent(true);
         }
         return ticket;
     }
 
-    // Default priority is Normal, or choose any priority from 1 to 4.
+    //Normal order
     public Ticket sendOrder(int tableNum){
         return sendOrder(tableNum, Ticket.NORMAL);
     }
 
     public Ticket sendOrder(int tableNum, int priority){
         Ticket ticket = makeTicket(tableNum, priority);
-        if (ticket != null) {
+        if(ticket != null){
             kitchen.sendTicket(ticket);
             ticketHistory.put(ticket.getTicketNumber(), ticket);
         }
         return ticket;
     }
 
-    // Keep the old method name for compatibility with existing UI/tests.
+    //rush order
     public Ticket rushOrder(int tableNum){
         return sendOrder(tableNum, Ticket.URGENT);
     }
 
+    //remove newest ticket
     public Ticket undoLastTicket(){
         Ticket ticket = kitchen.undoNewestTicket();
-        if (ticket != null) {
+        if(ticket != null){
             Table table = floor.getTable(ticket.getTableNumber());
-            if (table != null && table.getStatus().equals(Status.BUSY)) {
+            if(table != null && table.getStatus().equals(Status.BUSY)){
                 table.setOrderSent(false);
             }
         }
         return ticket;
     }
 
+    // cook takes ticket
     public Ticket getNextTicket(){
         return kitchen.getNextTicket();
     }
 
-    // TICKET HISTORY: O(1) average lookup using the Hash Map from class.
-    public Ticket getTicketById(int ticketId) {
-        if (ticketId < 1) return null;
-        return ticketHistory.get(ticketId);
+    //TICKET HISTORY SECTION
+    public Ticket getTicketById(int ticketID){
+        if(ticketID < 1){
+            return null;
+        }
+        return ticketHistory.get(ticketID);
     }
 
-    public int getTicketHistorySize() {
+    public int getTicketHistorySize(){
         return ticketHistory.size();
     }
 
-    // Listing the history is separate from finding one ticket by ID.
-    // Ticket numbers are sequential, so we can display them in creation order.
-    public String getTicketHistoryText() {
-        if (ticketHistory.isEmpty()) return "No tickets in history yet.";
+    public String getTicketHistoryText(){
+        if(ticketHistory.isEmpty()){
+            return "No tickets in history yet.";
+        }
         StringBuilder text = new StringBuilder();
-        for (int id = 1; id < nextTicketNumber; id++) {
+        for( int id = 1; id < nextTicketNumber; id++){
             Ticket ticket = ticketHistory.get(id);
-            if (ticket != null) {
-                text.append("#").append(id)
-                    .append(" | Table ").append(ticket.getTableNumber())
-                    .append(" | ").append(ticket.getPriorityName())
-                    .append(" | ").append(ticket.getStatus()).append("\n");
+            if(ticket != null){
+                text.append(String.format("#%s | Table %s | %s | %s%n", id, ticket.getTableNumber(), ticket.getPriorityName(), ticket.getStatus()));
             }
         }
         return text.toString();
-    }
-
-    // Optional: see buckets/collisions in the IntelliJ console for class demos.
-    public void displayTicketHashMap() {
-        ticketHistory.display();
     }
 
     // CHECKOUT SECTION
@@ -233,13 +231,82 @@ public class Restaurant {
             return null;
         }
         Order order = t.getOrder();
-        if(order == null || order.isEmpty() || !t.isOrderSent() ||
-                kitchen.hasPendingTicketForTable(tableNum)) {
+        if(order == null || order.isEmpty() || !t.isOrderSent() || kitchen.hasPendingTicketForTable(tableNum)){
             return null;
         }
         totalEarnings = totalEarnings + order.calculateTotal();
+        recordSale(order, tableNum);
         t.free();
         return order;
+    }
+
+    //RECORDING SALES FOR RECORDS
+    private void recordSale(Order order, int tableNum){
+        Receipt r = new Receipt(nextReceiptNumber, tableNum, order);
+        nextReceiptNumber++;
+        receipts.insert(r);
+        recentReceipts.addFront(r);
+        for(int i = 0; i < order.size(); i++){
+            OrderItem line = order.getOrderItem(i);
+            String name = line.getItem().getName();
+            CountEntry entry = sales.get(name);
+            if(entry == null){
+                entry = new CountEntry(name);
+                sales.put(name, entry);
+            }
+            entry.add(line.getQuantity(), line.getSubtotal());
+        }
+    }
+
+    //Top int n dishes by quantity sold (biggest 1st). uses MacHeapPQ
+    public HeapItem[] getBestSellers(int n){
+        MaxHeapPQ<HeapItem> heap = new MaxHeapPQ<>();
+        for(int i = 0; i < menu.length; i++){
+            CountEntry entry = sales.get(menu[i].getName());
+            if(entry != null){
+                heap.insert(new HeapItem(entry.getName(), entry.getCount()));
+            }
+        }
+        if (n > heap.size()){
+            n = heap.size();
+        }
+        HeapItem[] top = new HeapItem[n];
+        for(int i = 0; i < n; i++){
+            top[i] = heap.removeMax();
+        }
+        return top;
+    }
+
+    //Seat a party or put them on the list
+    public Table seatOrWait(String name, int size, boolean vip){
+        Table t = seatGroup(size);
+        if(t == null){
+            waitingList.add(new Party(name, size, vip));
+        }
+        return t;
+    }
+
+    //seat the first waiting party that fits
+    public Party seatFromWaitingList(){
+        return waitingList.seatNextFit(this);
+    }
+
+    //last receipt w/o removing
+    public Receipt getLastReceipt(){
+        return recentReceipts.get(0);
+    }
+
+    public ReceiptTree getReceipts(){
+        return receipts;
+    }
+    public MapInterface<String, CountEntry> getSales(){
+        return sales;
+    }
+    public WaitingList getWaitingList(){
+        return waitingList;
+    }
+    public LinkedDeque<Receipt> getRecentReceipts(){
+        return recentReceipts;
     }
 
     //Getters for UI
