@@ -14,6 +14,7 @@ public class Restaurant {
     private LinkedDeque<Receipt> recentReceipts; //iused as stack
     private WaitingList waitingList; //queue of parties
     private int nextReceiptNumber;
+    private FloorGraph floorGraph;
 
 
     //constructor
@@ -40,6 +41,7 @@ public class Restaurant {
         recentReceipts = new LinkedDeque<Receipt>();
         waitingList = new WaitingList();
         nextReceiptNumber = 1;
+        floorGraph = new FloorGraph();
     }
 
     //SEATING SECTION
