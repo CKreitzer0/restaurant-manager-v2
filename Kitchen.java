@@ -1,4 +1,4 @@
-package Restaurant;
+package Restaurant_Manager;
 
 public class Kitchen {
     // Replaces the old LinkedDeque<Ticket> with the professor's max-heap PQ.
