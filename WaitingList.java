@@ -2,28 +2,46 @@ package Restaurant_Manager;
 
 public class WaitingList {
     private LinkedDeque<Party> line;
+    private LinkedDeque<Party> VIPline;
 
     public WaitingList(){
         line = new LinkedDeque<Party>();
+        VIPline = new LinkedDeque<Party>();
     }
 
     public void add(Party p){
         if(p.isVIP()){
-            line.addFront(p);
+            VIPline.addRear(p);
         } else{
             line.addRear(p);
         }
     }
 
     public int size(){
+        return line.size() + VIPline.size();
+    }
+    public int lineSize(){
         return line.size();
     }
+    public int VIPlineSize(){
+        return VIPline.size();
+    }
     public Party get(int i){
-        return line.get(i);
+        if (i < VIPline.size()){
+            return VIPline.get(i);
+        }
+        return line.get(i = VIPline.size());
     }
 
     //seats party, parties that don't fit are put back at the rear in the same order, returns the party that was seated
     public Party seatNextFit(Restaurant restaurant){
+        Party seated = seatFromLine(VIPline, restaurant);
+        if(seated == null){
+            seated = seatFromLine(line, restaurant);
+        }
+        return seated;
+    }
+    private Party seatFromLine(LinkedDeque<Party> line, Restaurant restaurant){
         Party seated = null;
         int count = line.size();
 
