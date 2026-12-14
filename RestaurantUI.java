@@ -1,4 +1,4 @@
-package Restaurant;
+package Restaurant_Manager;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
