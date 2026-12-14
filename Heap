@@ -1,0 +1,97 @@
+package Restaurant_Manager;
+//NEW ADDITION
+public class Heap {
+    private HeapItem[] items;
+    private int size;
+    private boolean isMax;
+
+    public Heap(boolean isMax){
+        this.isMax = isMax;
+        items = new HeapItem[10];
+        size = 10;
+    }
+
+    public int size(){
+        return size;
+    }
+    public boolean isEmpty(){
+        return size == 0;
+    }
+
+    private boolean higher(HeapItem item1, HeapItem item2){
+        if(isMax){
+            return item1.getValue() > item2.getValue();
+        }
+        return item1.getValue() < item2.getValue();
+    }
+
+    private void swap(int i, int j){
+        HeapItem temp = items[i];
+        items[i] = items[j];
+        items[j] = temp;
+    }
+
+    private void grow(){
+        HeapItem[] bigger = new HeapItem[items.length * 2];
+        for(int i = 0; i < size; i++){
+            bigger[i] = items[i];
+        }
+        items = bigger;
+    }
+
+    public void add(HeapItem item){
+        if (size == items.length){
+            grow();
+        }
+        items[size] = item;
+        int i = size;
+        size++;
+        while(i>0 && higher(items[i], items[(i - 1) / 2])){
+            swap(i, (i - 1) / 2);
+            i = (i - 1) / 2;
+        }
+    }
+
+    public HeapItem peek(){
+        if(size == 0){
+            return null;
+        }
+        return items[0];
+    }
+
+    public HeapItem removeTop(){
+        if(size==0){
+            return null;
+        }
+        HeapItem top = items[0];
+        size--;
+        items[0] = items[size];
+        items[size] = null;
+
+        int i = 0;
+        while(true){
+            int left = 2 * i + 1;
+            int right = 2 * i + 2;
+            int best = i;
+            if (left < size && higher(items[left], items[best])){
+                best = left;
+            }
+            if (right < size && higher(items[right], items[best])){
+                best = right;
+            }
+            if(best == i){
+                break;
+            }
+            swap(i, best);
+            i = best;
+        }
+        return top;
+    }
+
+    public HeapItem get(int index){
+        if (index < 0 || index >=size){
+            return null;
+        }
+        return items[index];
+    }
+}
