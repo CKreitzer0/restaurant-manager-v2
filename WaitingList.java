@@ -60,4 +60,28 @@ public class WaitingList {
         }
         return seated;
     }
+
+    public Party removeParty(int index){
+        if(index < 0 || index >= size()){
+            return null;
+        }
+        if(index < VIPline.size()){
+            return removeFromLine(VIPline, index);
+        }
+        return removeFromLine(line, index - VIPline.size());
+    }
+
+    private Party removeFromLine(LinkedDeque<Party> theLine, int index){
+        Party removed = null;
+        int count = theLine.size();
+        for(int i = 0; i < count; i++){
+            Party party = theLine.removeFront();
+            if(i == index){
+                removed = party;
+            } else{
+                theLine.addRear(party);
+            }
+        }
+        return removed;
+    }
 }
