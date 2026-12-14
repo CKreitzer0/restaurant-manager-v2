@@ -1,4 +1,4 @@
-package Restaurant;
+package Restaurant_Manager;
 
 public class HashMapIntegrationTest {
     private static int checks = 0;
