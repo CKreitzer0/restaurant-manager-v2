@@ -1,3 +1,5 @@
+package Restaurant_Manager;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableCellRenderer;
