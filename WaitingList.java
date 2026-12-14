@@ -30,7 +30,7 @@ public class WaitingList {
         if (i < VIPline.size()){
             return VIPline.get(i);
         }
-        return line.get(i = VIPline.size());
+        return line.get(i - VIPline.size());
     }
 
     //seats party, parties that don't fit are put back at the rear in the same order, returns the party that was seated
