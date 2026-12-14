@@ -1,4 +1,4 @@
-package Restaurant;
+package Restaurant_Manager;
 
 public class Ticket implements Comparable<Ticket> {
     // Larger number = more urgent = higher priority in our MAX heap.
