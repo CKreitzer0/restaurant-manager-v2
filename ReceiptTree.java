@@ -26,7 +26,7 @@ public class ReceiptTree {
         if(node == null){
             return new ReceiptNode(r);
         }
-        if(r.getNumber() < node.data.getNumber()){
+        if(r.getTotal() < node.data.getTotal()){
             node.left = insert(node.left, r);
         } else{
             node.right = insert(node.right, r);
@@ -34,26 +34,7 @@ public class ReceiptTree {
         return node;
     }
 
-    //Search by receipt number
-    public Receipt search(int number){
-        return search(root, number);
-    }
-
-    private Receipt search(ReceiptNode node, int number){
-        if(node == null){
-            return null;
-        }
-        if(number == node.data.getNumber()){
-            return node.data;
-        }
-        if (number < node.data.getNumber()){
-            return search(node.left, number);
-        }
-        return search(node.right, number);
-    }
-
-    //newest receipt goes right all the way
-    public Receipt getNewest(){
+    public Receipt getBiggest(){
         if(root == null){
             return null;
         }
@@ -64,9 +45,8 @@ public class ReceiptTree {
         return current.data;
     }
 
-    //oldest receipt goes all the way left
-    public Receipt getOldest(){
-        if(root == null){
+    public Receipt getSmallest(){
+        if(root==null){
             return null;
         }
         ReceiptNode current = root;
@@ -76,25 +56,32 @@ public class ReceiptTree {
         return current.data;
     }
 
-    //biggest
-    public Receipt getBiggest(){
-        return biggest(root);
+    public Receipt[] getInRange(double low, double high){
+        Receipt[] found = new Receipt[size];
+        int count = collect(root, low, high, found, 0);
+        Receipt[] result = new Receipt[count];
+        for(int i = 0; i < count; i++){
+            result[i] = found [i];
+        }
+        return result;
     }
 
-    private Receipt biggest(ReceiptNode node){
+    private int collect(ReceiptNode node, double low, double high, Receipt[] arr, int index){
         if(node==null){
-            return null;
+            return index;
         }
-        Receipt best = node.data;
-        Receipt leftBest = biggest(node.left);
-        Receipt rightBest = biggest(node.right);
-        if(leftBest != null && leftBest.getTotal() > best.getTotal()){
-            best = leftBest;
+        double total = node.data.getTotal();
+        if(low < total){
+            index = collect(node.left, low, high, arr, index);
         }
-        if(rightBest != null && rightBest.getTotal() > best.getTotal()){
-            best = rightBest;
+        if(total >= low && total <= high){
+            arr[index] = node.data;
+            index++;
         }
-        return best;
+        if(high >= total){
+            index = collect(node.right, low, high, arr, index);
+        }
+        return index;
     }
 
     //sum of receipt total
