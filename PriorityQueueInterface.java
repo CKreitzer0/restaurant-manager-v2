@@ -1,4 +1,4 @@
-package Restaurant;
+package Restaurant_Manager;
 
 // The same ADT methods used in the CIS-221 priority queue slides.
 public interface PriorityQueueInterface<T extends Comparable<T>> {
