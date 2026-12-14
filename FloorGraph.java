@@ -10,12 +10,17 @@ public class FloorGraph {
     private int[][] matrix;
     private String[] names;
     private int count;
+    private int[] xPos;
+    private int[] yPos;
 
     public FloorGraph(){
         count = 8;
         matrix = new int[count][count];
         names = new String[]{"Entrance","Kitchen","Table 1","Table 2","Table 3","Table 4","Table 5","Table 6"};
+        xPos = new int[count];
+        yPos = new int[count];
         setUpFloor();
+        setUpPositions();
     }
 
     //basic operations
@@ -43,7 +48,7 @@ public class FloorGraph {
             return;
         }
         matrix[a][b] = weight;
-        matrix[a][b] = weight;
+        matrix[b][a] = weight;
     }
 
     public void removeEdge(int a, int b){
@@ -51,7 +56,7 @@ public class FloorGraph {
             return;
         }
         matrix[a][b] = no_edge;
-        matrix[a][b] = no_edge;
+        matrix[b][a] = no_edge;
     }
 
     public boolean hasEdge(int a, int b){
@@ -63,6 +68,25 @@ public class FloorGraph {
             return no_edge;
         }
         return matrix[a][b];
+    }
+
+    private void setPosition(int node, int x, int y){
+        xPos[node] = x;
+        yPos[node] = y;
+    }
+
+    public int getX(int node){
+        if(node < 0 || node >= count){
+            return -1;
+        }
+        return xPos[node];
+    }
+
+    public int getY(int node){
+        if(node < 0 || node >= count){
+            return -1;
+        }
+        return yPos[node];
     }
 
     //SETUP
@@ -83,6 +107,17 @@ public class FloorGraph {
         addEdge(tableNode(6), kitchen, 4);
 
     }
+    private void setUpPositions(){
+        setPosition(entrance, 6, 50);
+        setPosition(kitchen, 94, 35);
+        setPosition(tableNode(1), 26, 22);
+        setPosition(tableNode(2), 26, 78);
+        setPosition(tableNode(3), 50, 88);
+        setPosition(tableNode(4), 55, 12);
+        setPosition(tableNode(5), 55, 50);
+        setPosition(tableNode(6), 78, 72);
+    }
+
     //Can you walk from one place to the other?
     public boolean pathExists(int from, int to){
         return shortestPath(from, to) != null;
