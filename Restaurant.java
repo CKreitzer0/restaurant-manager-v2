@@ -59,7 +59,7 @@ public class Restaurant {
     //if a group leaves
     public boolean freeTable(int tableNum){
         Table t = floor.getTable(tableNum);
-        if (t == null){
+        if (t == null || !t.getStatus().equals(Status.BUSY) || t.getOrder() == null || !t.getOrder().isEmpty() || kitchen.hasPendingTicketForTable(tableNum)){
             return false;
         }
         return t.free();
@@ -109,9 +109,10 @@ public class Restaurant {
     //Add item
     public boolean addItem(int tableNum, int menuNum, int quantity){
         Order order = getOrder(tableNum);
+        Table table = floor.getTable(tableNum);
         MenuItems item = getMenuItems(menuNum);
 
-        if (order == null || item == null || quantity < 1){
+        if (order == null || table == null|| table.isOrderSent() || item == null || quantity < 1){
             return false;
         }
         if (!item.getAvailable()){
@@ -124,8 +125,9 @@ public class Restaurant {
     //Remove item completely
     public boolean removeItem(int tableNum, String itemName){
         Order order = getOrder(tableNum);
+        Table table = floor.getTable(tableNum);
 
-        if(order == null || !containsItem(order, itemName)){
+        if(order == null || table == null || table.isOrderSent() || !containsItem(order, itemName)){
             return false;
         }
         order.removeItem(itemName);
@@ -135,8 +137,9 @@ public class Restaurant {
     //Change Quantity of something in the order
     public boolean changeQuantity(int tableNum, String itemName, int newQuantity){
         Order order = getOrder(tableNum);
+        Table table = floor.getTable(tableNum);
 
-        if (order == null || newQuantity < 1 || !containsItem(order, itemName)){
+        if (order == null || table == null || table.isOrderSent() || newQuantity < 1 || !containsItem(order, itemName)){
             return false;
         }
         order.changeQuantity(itemName, newQuantity);
