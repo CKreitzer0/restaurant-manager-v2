@@ -1,4 +1,4 @@
-package Restaurant;
+package Restaurant_Manager;
 
 // Based on CIS-221: MAP ADT2 - Hash Map, slide 7.
 public interface MapInterface<K, V> {
