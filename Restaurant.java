@@ -314,6 +314,10 @@ public class Restaurant {
         return recentReceipts;
     }
 
+    public Party removeWaitingParty(int index){
+        return waitingList.removeParty(index);
+    }
+
     //Getters for UI
     public Floor getFloor(){
         return floor;
@@ -325,5 +329,13 @@ public class Restaurant {
 
     public double getTotalEarnings(){
         return totalEarnings;
+    }
+
+    public int[] getServerRoute(int tableNum){
+        return floorGraph.shortestPath(FloorGraph.kitchen, floorGraph.tableNode(tableNum));
+    }
+
+    public FloorGraph getFloorGraph(){
+        return floorGraph;
     }
 }
